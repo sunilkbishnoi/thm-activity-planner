@@ -161,8 +161,18 @@ END:VEVENT
 };
 
 const App = () => {
-  const [year, setYear] = useState(2025);
-  const [activityMap, setActivityMap] = useState({});
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [activityMap, setActivityMap] = useState(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem('thm.activities.v1') || '{}');
+      return Object.fromEntries(Object.entries(data).filter(([date, count]) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(date) && [1, 2, 3].includes(count)));
+    } catch { return {}; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('thm.activities.v1', JSON.stringify(activityMap)); }
+    catch { /* Storage unavailable: continue in memory. */ }
+  }, [activityMap]);
   const [textInput, setTextInput] = useState("THM01");
   const [brushColor, setBrushColor] = useState(3);
   const [isConfirmingClear, setIsConfirmingClear] = useState(false);
